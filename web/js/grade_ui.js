@@ -9,8 +9,8 @@ import { app } from "../../../scripts/app.js";
 import { api } from "../../../scripts/api.js";
 
 const NODE_CLASS = "ColorGrade";
-const NODE_CLASS_LEGACY = "JosiaColorGrade";
-const isTargetType = (t) => t === NODE_CLASS || t === NODE_CLASS_LEGACY;
+const DISPLAY_TITLE = "实时调色+智能锐化";
+const isTargetType = (t) => t === NODE_CLASS;
 const TOGGLE_NAME = "高级微调";
 const ADVANCED_WIDGETS = new Set([
   "曝光", "对比度", "饱和度", "色温", "高光", "阴影", "颗粒", "暗角", "LUT 文件",
@@ -21,7 +21,7 @@ const PARAM_NAMES = [
 ];
 const AUTO_KEY = "ColorGrade.AutoPreview";
 const DEBOUNCE_MS = 60;
-const PREVIEW_PATH = "/josia_color_grade/preview";
+const PREVIEW_PATH = "/color_grade_preview/preview";
 
 function getWidget(node, name) {
   return (node.widgets || []).find((w) => w && w.name === name) || null;
@@ -29,6 +29,10 @@ function getWidget(node, name) {
 
 function syncNode(node) {
   if (!node || !isTargetType(node.type)) return;
+  // 标题强制显示中文名：旧工作流里存下来的英文/带前缀标题会被就地改写
+  if (node.title !== DISPLAY_TITLE) {
+    try { node.title = DISPLAY_TITLE; } catch (e) {}
+  }
   const toggle = getWidget(node, TOGGLE_NAME);
   const open = !!(toggle && String(toggle.value) === "展开");
   const styleW = getWidget(node, "滤镜风格");

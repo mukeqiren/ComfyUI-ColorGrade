@@ -519,7 +519,7 @@ def _manual_torch(x, ev, contrast, sat, temp, hi, sh, grain, vignette):
     return torch.clamp(x, 0, 1)
 
 
-class JosiaColorGrade:
+class ColorGradeNode:
     @classmethod
     def INPUT_TYPES(cls):
         return {
@@ -631,11 +631,8 @@ class JosiaColorGrade:
         return (x.permute(0, 2, 3, 1).contiguous(),)
 
 
-NODE_CLASS_MAPPINGS["ColorGrade"] = JosiaColorGrade
+NODE_CLASS_MAPPINGS["ColorGrade"] = ColorGradeNode
 NODE_DISPLAY_NAME_MAPPINGS["ColorGrade"] = "实时调色+智能锐化"
-# 旧 ID 保留为别名，兼容已保存的工作流
-NODE_CLASS_MAPPINGS["JosiaColorGrade"] = JosiaColorGrade
-NODE_DISPLAY_NAME_MAPPINGS["JosiaColorGrade"] = "实时调色+智能锐化 (旧ID)"
 
 
 # ------------------------------------------------------------------
@@ -643,7 +640,7 @@ NODE_DISPLAY_NAME_MAPPINGS["JosiaColorGrade"] = "实时调色+智能锐化 (旧I
 # （不提交队列、不跑工作流、不碰 ComfyUI 缓存）
 # ------------------------------------------------------------------
 _LAST_BASE = {"img": None}
-PREVIEW_SUBDIR = "josia_color_grade"
+PREVIEW_SUBDIR = "color_grade_preview"
 PREVIEW_KEEP = 12
 
 
@@ -693,7 +690,7 @@ def _register_preview_route():
                 暗角=_f("暗角", 0.0),
             )
             kw["LUT 文件"] = str(data.get("LUT 文件", LUT_CHOICES[0]))
-            out = JosiaColorGrade().grade(src, **kw)[0]
+            out = ColorGradeNode().grade(src, **kw)[0]
         except Exception as e:
             return web.json_response({"error": "GRADE_FAILED", "message": str(e)}, status=400)
         try:
@@ -716,7 +713,7 @@ def _register_preview_route():
             return web.json_response({"error": "SAVE_FAILED", "message": str(e)}, status=500)
 
     try:
-        routes.post("/josia_color_grade/preview")(_preview)
+        routes.post("/color_grade_preview/preview")(_preview)
     except Exception:
         pass
 
