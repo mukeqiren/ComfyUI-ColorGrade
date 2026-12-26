@@ -8,7 +8,9 @@
 import { app } from "../../../scripts/app.js";
 import { api } from "../../../scripts/api.js";
 
-const NODE_CLASS = "JosiaColorGrade";
+const NODE_CLASS = "ColorGrade";
+const NODE_CLASS_LEGACY = "JosiaColorGrade";
+const isTargetType = (t) => t === NODE_CLASS || t === NODE_CLASS_LEGACY;
 const TOGGLE_NAME = "高级微调";
 const ADVANCED_WIDGETS = new Set([
   "曝光", "对比度", "饱和度", "色温", "高光", "阴影", "颗粒", "暗角", "LUT 文件",
@@ -17,7 +19,7 @@ const PARAM_NAMES = [
   "滤镜风格", "风格强度", "智能锐化", "细节保护", "运行设备",
   ...ADVANCED_WIDGETS,
 ];
-const AUTO_KEY = "Josia.ColorGrade.AutoPreview";
+const AUTO_KEY = "ColorGrade.AutoPreview";
 const DEBOUNCE_MS = 60;
 const PREVIEW_PATH = "/josia_color_grade/preview";
 
@@ -26,7 +28,7 @@ function getWidget(node, name) {
 }
 
 function syncNode(node) {
-  if (!node || node.type !== NODE_CLASS) return;
+  if (!node || !isTargetType(node.type)) return;
   const toggle = getWidget(node, TOGGLE_NAME);
   const open = !!(toggle && String(toggle.value) === "展开");
   const styleW = getWidget(node, "滤镜风格");
@@ -54,7 +56,7 @@ function setAutoEnabled(v) {
 }
 
 function gradeNode() {
-  return ((app.graph && app.graph._nodes) || []).find((n) => n && n.type === NODE_CLASS) || null;
+  return ((app.graph && app.graph._nodes) || []).find((n) => n && isTargetType(n.type)) || null;
 }
 
 function collectParams(node) {
@@ -224,7 +226,7 @@ function syncAll() {
     const nodes = (app.graph && app.graph._nodes) || [];
     for (const n of nodes) {
       syncNode(n);
-      if (n && n.type === NODE_CLASS) wrapNodeWidgets(n);
+      if (n && isTargetType(n.type)) wrapNodeWidgets(n);
     }
   } catch (e) {}
   if (running) requestAnimationFrame(syncAll);
@@ -237,10 +239,10 @@ function start() {
 }
 
 app.registerExtension({
-  name: "Josia.ColorGrade.UI",
+  name: "ColorGrade.UI",
   async setup() { start(); },
   async beforeRegisterNodeDef(nodeType, nodeData) {
-    if (!nodeData || nodeData.name !== NODE_CLASS) return;
+    if (!nodeData || !isTargetType(nodeData.name)) return;
     start();
     for (const hook of ["onNodeCreated", "onConfigure"]) {
       const prev = nodeType.prototype[hook];
