@@ -631,8 +631,11 @@ class JosiaColorGrade:
         return (x.permute(0, 2, 3, 1).contiguous(),)
 
 
+NODE_CLASS_MAPPINGS["ColorGrade"] = JosiaColorGrade
+NODE_DISPLAY_NAME_MAPPINGS["ColorGrade"] = "实时调色+智能锐化"
+# 旧 ID 保留为别名，兼容已保存的工作流
 NODE_CLASS_MAPPINGS["JosiaColorGrade"] = JosiaColorGrade
-NODE_DISPLAY_NAME_MAPPINGS["JosiaColorGrade"] = "实时调色+智能锐化"
+NODE_DISPLAY_NAME_MAPPINGS["JosiaColorGrade"] = "实时调色+智能锐化 (旧ID)"
 
 
 # ------------------------------------------------------------------
